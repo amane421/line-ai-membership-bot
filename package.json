@@ -1,0 +1,15 @@
+{
+  "name": "line-ai-membership-bot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --no-warnings --test test/bot.test.mjs test/answer.test.mjs test/paid.test.mjs",
+    "dev": "wrangler dev"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "0.131.0"
+  },
+  "devDependencies": {
+    "wrangler": "4.151.0"
+  }
+}

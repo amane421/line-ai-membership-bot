@@ -1,0 +1,71 @@
+name = "line-ai-membership-bot"
+main = "src/index.js"
+compatibility_date = "2026-08-01"
+
+# Load markdown knowledge files as text modules
+[[rules]]
+type = "Text"
+globs = ["**/*.md"]
+fallthrough = true
+
+# Daily cleanup at 00:10 JST (15:10 UTC)
+[triggers]
+crons = ["10 15 * * *"]
+
+[observability]
+enabled = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "line-ai-membership-bot"
+database_id = "<YOUR_D1_DATABASE_ID>"
+
+# Queue for async LLM response generation so LINE webhook responds 200 immediately
+# Create with: npx wrangler queues create line-ai-membership-bot-answers
+[[queues.producers]]
+binding = "ANSWER_QUEUE"
+queue = "line-ai-membership-bot-answers"
+
+[[queues.consumers]]
+queue = "line-ai-membership-bot-answers"
+max_batch_size = 1
+max_batch_timeout = 0
+max_retries = 0
+
+[vars]
+FREE_DAILY_LIMIT = "3"
+REQUIRE_CONSENT = "false"
+LOG_RETENTION_DAYS = "90"
+PLANS_URL = "https://example.com/plans"
+
+# Paid tier settings (plan1, plan2, plan3)
+PAID_DAILY_LIMIT = "200"
+PUBLIC_BASE_URL = "https://line-ai-membership-bot.<your-subdomain>.workers.dev"
+FREE_LINE_URL = "https://lin.ee/example-free"
+LINE_LOGIN_CHANNEL_ID = "<YOUR_LINE_LOGIN_CHANNEL_ID>"
+
+# Stripe Price IDs (comma-separated per tier; first is used for new checkouts, all are accepted for webhook matching)
+STRIPE_PRICE_PLAN1 = "price_example_plan1"
+STRIPE_PRICE_PLAN2 = "price_example_plan2"
+STRIPE_PRICE_PLAN3 = "price_example_plan3"
+STRIPE_LINK_PRICE = "price_example_partner_plan1"
+STRIPE_ZERO_PRICE = "price_example_zero_grant"
+
+PLAN1_LABEL = "Standard Plan"
+PLAN2_LABEL = "Pro Plan"
+PLAN3_LABEL = "Enterprise Plan"
+PLAN1_ADD_FRIEND_URL = "https://lin.ee/example-plan1"
+PLAN2_ADD_FRIEND_URL = "https://lin.ee/example-plan2"
+PLAN3_ADD_FRIEND_URL = "https://lin.ee/example-plan3"
+STRIPE_PORTAL_LOGIN_URL = "https://billing.stripe.com/p/login/example"
+# STRIPE_LIVE = "true"  # Required guard before using live Stripe keys (sk_live_...)
+
+# Secrets (set via `npx wrangler secret put <NAME>`, never commit here):
+#   ANTHROPIC_API_KEY
+#   FREE_CHANNEL_SECRET / FREE_CHANNEL_ACCESS_TOKEN
+#   PLAN1_CHANNEL_SECRET / PLAN1_CHANNEL_ACCESS_TOKEN (optional: PLAN2_*, PLAN3_*)
+#   LINE_LOGIN_CHANNEL_SECRET
+#   STRIPE_SECRET_KEY / STRIPE_WEBHOOK_SECRET
+#   EXPORT_TOKEN / EXPORT_SALT / ANSWERS_TOKEN
+#   MEMBERS_TOKEN (32+ chars random string for /members admin UI)
+#   LINK_ENTRY_TOKEN (32-200 chars alphanumeric/_/- for partner checkout entry)
